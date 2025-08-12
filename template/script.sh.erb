@@ -1,0 +1,65 @@
+#!/bin/bash -l
+
+# print out every command
+set -x
+
+# Set working directory to home directory
+cd "<%= working_dir.to_s %>"
+
+# Benchmark info
+echo "TIMING - Starting main script at: $(date)"
+
+################################################################################
+# Environment Modules
+################################################################################
+
+# make sure module command is available
+. /usr/share/Modules/init/bash
+
+# Purge the module environment to avoid conflicts
+module purge
+
+# load pre-defined versions from the list
+module load <%= context.version %>
+
+# enable extra modules if specified
+module load <%= extra_mods.to_s %>
+
+################################################################################
+################################################################################
+#
+# Start program
+#
+
+# Benchmark info
+echo "TIMING - Starting user program at: $(date)"
+
+# env for XFCE to obtain configs from template
+export SEND_256_COLORS_TO_REMOTE=1
+export XDG_CONFIG_HOME="<%= session.staged_root.join("config") %>"
+export XDG_DATA_HOME="<%= session.staged_root.join("share") %>"
+export XDG_CACHE_HOME="$(mktemp -d)"
+export $(dbus-launch)
+
+# get RHEL release
+source /etc/os-release
+
+# start XFCE correctly based on release
+if [[ "$VERSION_ID" < "9" ]]; then
+  xfwm4 --compositor=off --daemon --sm-client-disable
+  xsetroot -solid "#D3D3D3"
+  xfsettingsd --sm-client-disable
+  xfce4-panel --sm-client-disable &
+else
+  xfwm4 --compositor=off --sm-client-disable &
+  xsetroot -solid "#D3D3D3"
+  xfsettingsd --sm-client-disable &
+  xfce4-panel --sm-client-disable &
+fi
+
+# software rendering (may need to be reviewed)
+unset LIBGL_ALWAYS_INDIRECT
+export LIBGL_ALWAYS_SOFTWARE=1
+
+# run the software
+xcrysden

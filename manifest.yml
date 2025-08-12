@@ -1,0 +1,11 @@
+---
+name: XCrySDen
+category: Interactive Apps
+subcategory: "02. Physics, Biophysics, and Chemistry"
+role: batch_connect
+description: |
+  XCrySDen is a crystalline and molecular structure visualisation program aiming
+  at display of isosurfaces and contours, which can be superimposed on
+  crystalline structures and interactively rotated and manipulated.
+tile:
+  sub_caption: ""
